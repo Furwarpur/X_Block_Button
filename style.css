@@ -1,0 +1,30 @@
+article button.block-button {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-block: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #71767b;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+article button.block-button::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  mask: url("block.svg") center / contain no-repeat;
+}
+
+article button.block-button:is(:hover, :focus-visible) {
+  color: #f4212e;
+  background-color: rgba(244, 33, 46, 0.1);
+}

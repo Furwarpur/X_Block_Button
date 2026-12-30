@@ -6,59 +6,46 @@ async function waitFor(getElement) {
 
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-
-  return null;
 }
 
 function addButtons() {
   const menus = document.querySelectorAll(
-    'article button[aria-label="もっと見る"]'
+    'article button[aria-label="もっと見る"]:not([data-added])'
   );
 
   menus.forEach(more => {
-    if (more.dataset.added) return;
-
     const button = document.createElement('button');
-    button.textContent = '🚫';
+    button.type = 'button';
+    button.className = 'block-button';
+    button.title = 'block';
+    button.setAttribute('aria-label', button.title);
 
-    button.style.position = 'relative';
-    button.style.zIndex = '10';
-    button.style.cursor = 'pointer';
-
-    button.addEventListener('click', async (event) => {
+    button.onclick = async event => {
       event.stopPropagation();
-
-      // メニューを開く
       more.click();
-
-      // ブロック項目を探す
+      
       const blockItem = await waitFor(() =>
-        Array.from(document.querySelectorAll('[role="menuitem"]'))
+        [...document.querySelectorAll('[role="menuitem"]')]
         .find(item => item.textContent.endsWith('さんをブロック'))
       );
 
       if (!blockItem) return;
 
-      // 確認画面を開く
       blockItem.click();
       const confirmButton = await waitFor(() =>
-        Array.from(document.querySelectorAll('button'))
+        [...document.querySelectorAll('button')]
         .find(button => button.textContent.trim() === 'ブロック')
       );
 
-      if (!confirmButton) return;
-
-      confirmButton.click();
-    });
+      confirmButton?.click();
+    };
 
     more.before(button);
     more.dataset.added = 'true';
   });
 }
 
-const observer = new MutationObserver(addButtons);
-
-observer.observe(document.body, {
+new MutationObserver(addButtons).observe(document.body, {
   childList: true,
   subtree: true
 });
